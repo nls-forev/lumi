@@ -36,3 +36,13 @@ def test_client_errors_are_not_retried():
 def test_vectors_come_back_in_input_order():
     e = embedder([httpx.Response(200, json={"data": [{"index": 1, "embedding": [1.0]}, {"index": 0, "embedding": [0.0]}]})])
     assert e.embed(["a", "b"]) == [[0.0], [1.0]]
+
+
+@pytest.mark.parametrize("model, dim", [("bge-base-en-v1.5", 768), ("bge-large-en-v1.5", 1024), ("bge-m3", 1024)])
+def test_dimension_comes_from_the_model(model, dim):
+    assert TessellateEmbedder(model, "https://tessellate.test/v1", "").dimension == dim
+
+
+def test_unknown_model_is_refused():
+    with pytest.raises(ValueError, match="MODELS"):
+        TessellateEmbedder("no-such-model", "https://tessellate.test/v1", "")
